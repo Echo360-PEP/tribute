@@ -1,149 +1,162 @@
 // Thanks to https://github.com/mattyork/fuzzy
 class TributeSearch {
     constructor(tribute) {
-        this.tribute = tribute
-        this.tribute.search = this
+        this.tribute = tribute;
+        this.tribute.search = this;
     }
 
     simpleFilter(pattern, array) {
         return array.filter(string => {
-            return this.test(pattern, string)
-        })
+            return this.test(pattern, string);
+        });
     }
 
     test(pattern, string) {
-        return this.match(pattern, string) !== null
+        return this.match(pattern, string) !== null;
     }
 
     match(pattern, string, opts) {
-        opts = opts || {}
+        opts = opts || {};
+        // eslint-disable-next-line
         let patternIdx = 0,
+            // eslint-disable-next-line
             result = [],
+            // eslint-disable-next-line
             len = string.length,
+            // eslint-disable-next-line
             totalScore = 0,
+            // eslint-disable-next-line
             currScore = 0,
-            pre = opts.pre || '',
-            post = opts.post || '',
-            compareString = opts.caseSensitive && string || string.toLowerCase(),
-            ch, compareChar
+            pre = opts.pre || "",
+            post = opts.post || "",
+            compareString = (opts.caseSensitive && string) || string.toLowerCase(),
+            // eslint-disable-next-line
+            ch,
+            // eslint-disable-next-line
+            compareChar;
 
-        pattern = opts.caseSensitive && pattern || pattern.toLowerCase()
+        pattern = (opts.caseSensitive && pattern) || pattern.toLowerCase();
 
-        let patternCache = this.traverse(compareString, pattern, 0, 0, [])
+        let patternCache = this.traverse(compareString, pattern, 0, 0, []);
         if (!patternCache) {
-            return null
+            return null;
         }
 
         return {
             rendered: this.render(string, patternCache.cache, pre, post),
-            score: patternCache.score
-        }
+            score: patternCache.score,
+        };
     }
 
     traverse(string, pattern, stringIndex, patternIndex, patternCache) {
         // if the pattern search at end
         if (pattern.length === patternIndex) {
-
             // calculate score and copy the cache containing the indices where it's found
             return {
                 score: this.calculateScore(patternCache),
-                cache: patternCache.slice()
-            }
+                cache: patternCache.slice(),
+            };
         }
 
         // if string at end or remaining pattern > remaining string
         if (string.length === stringIndex || pattern.length - patternIndex > string.length - stringIndex) {
-            return undefined
+            return undefined;
         }
 
-        let c = pattern[patternIndex]
-        let index = string.indexOf(c, stringIndex)
-        let best, temp
+        let c = pattern[patternIndex];
+        let index = string.indexOf(c, stringIndex);
+        let best, temp;
 
         while (index > -1) {
-            patternCache.push(index)
-            temp = this.traverse(string, pattern, index + 1, patternIndex + 1, patternCache)
-            patternCache.pop()
+            patternCache.push(index);
+            temp = this.traverse(string, pattern, index + 1, patternIndex + 1, patternCache);
+            patternCache.pop();
 
             // if downstream traversal failed, return best answer so far
             if (!temp) {
-                return best
+                return best;
             }
 
             if (!best || best.score < temp.score) {
-                best = temp
+                best = temp;
             }
 
-            index = string.indexOf(c, index + 1)
+            index = string.indexOf(c, index + 1);
         }
 
-        return best
+        return best;
     }
 
     calculateScore(patternCache) {
-        let score = 0
-        let temp = 1
+        let score = 0;
+        let temp = 1;
 
         patternCache.forEach((index, i) => {
             if (i > 0) {
                 if (patternCache[i - 1] + 1 === index) {
-                    temp += temp + 1
-                }
-                else {
-                    temp = 1
+                    temp += temp + 1;
+                } else {
+                    temp = 1;
                 }
             }
 
-            score += temp
-        })
+            score += temp;
+        });
 
-        return score
+        return score;
     }
 
     render(string, indices, pre, post) {
-        var rendered = string.substring(0, indices[0])
+        var rendered = string.substring(0, indices[0]);
 
         indices.forEach((index, i) => {
-            rendered += pre + string[index] + post +
-                string.substring(index + 1, (indices[i + 1]) ? indices[i + 1] : string.length)
-        })
+            rendered +=
+                pre +
+                string[index] +
+                post +
+                string.substring(index + 1, indices[i + 1] ? indices[i + 1] : string.length);
+        });
 
-        return rendered
+        return rendered;
     }
 
     filter(pattern, arr, opts) {
-        opts = opts || {}
-        return arr
-            .reduce((prev, element, idx, arr) => {
-                let str = element
+        opts = opts || {};
+        return (
+            arr
+                // eslint-disable-next-line
+                .reduce((prev, element, idx, arr) => {
+                    let str = element;
 
-                if (opts.extract) {
-                    str = opts.extract(element)
+                    if (opts.extract) {
+                        str = opts.extract(element);
 
-                    if (!str) { // take care of undefineds / nulls / etc.
-                        str = ''
+                        if (!str) {
+                            // take care of undefineds / nulls / etc.
+                            str = "";
+                        }
                     }
-                }
 
-                let rendered = this.match(pattern, str, opts)
+                    let rendered = this.match(pattern, str, opts);
 
-                if (rendered != null) {
-                    prev[prev.length] = {
-                        string: rendered.rendered,
-                        score: rendered.score,
-                        index: idx,
-                        original: element
+                    if (rendered != null) {
+                        prev[prev.length] = {
+                            string: rendered.rendered,
+                            score: rendered.score,
+                            index: idx,
+                            original: element,
+                        };
                     }
-                }
 
-                return prev
-            }, [])
+                    return prev;
+                }, [])
 
-        .sort((a, b) => {
-            let compare = b.score - a.score
-            if (compare) return compare
-            return a.index - b.index
-        })
+                .sort((a, b) => {
+                    let compare = b.score - a.score;
+                    if (compare) return compare;
+                    return a.index - b.index;
+                })
+        );
     }
 }
 

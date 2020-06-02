@@ -1,44 +1,53 @@
 class TributeEvents {
     constructor(tribute) {
-        this.tribute = tribute
-        this.tribute.events = this
+        this.tribute = tribute;
+        this.tribute.events = this;
     }
 
     static keys() {
-        return [{
-            key: 9,
-            value: 'TAB'
-        }, {
-            key: 8,
-            value: 'DELETE'
-        }, {
-            key: 13,
-            value: 'ENTER'
-        }, {
-            key: 27,
-            value: 'ESCAPE'
-        }, {
-            key: 32,
-            value: 'SPACE'
-        }, {
-            key: 38,
-            value: 'UP'
-        }, {
-            key: 40,
-            value: 'DOWN'
-        }, {
-            key: 188,
-            value: 'COMMA'
-        }]
+        return [
+            {
+                key: 9,
+                value: "TAB",
+            },
+            {
+                key: 8,
+                value: "DELETE",
+            },
+            {
+                key: 13,
+                value: "ENTER",
+            },
+            {
+                key: 27,
+                value: "ESCAPE",
+            },
+            {
+                key: 32,
+                value: "SPACE",
+            },
+            {
+                key: 38,
+                value: "UP",
+            },
+            {
+                key: 40,
+                value: "DOWN",
+            },
+            {
+                key: 188,
+                value: "COMMA",
+            },
+        ];
     }
-    
+
     static remove(elem) {
         if (elem && elem.remove) {
-            elem.remove()
-            return
+            elem.remove();
+            return;
         }
         if (elem && !elem.remove) {
-            elem.parentNode.removeChild(elem)
+            elem.parentNode.removeChild(elem);
         }
     }
 
@@ -47,346 +56,362 @@ class TributeEvents {
         element.boundKeyup = this.keyup.bind(element, this, editor);
         element.boundInput = this.input.bind(element, this, editor);
 
-        element.addEventListener('keydown',
-            element.boundKeydown, false)
-        element.addEventListener('keyup',
-            element.boundKeyup, false)
-        element.addEventListener('input',
-            element.boundInput, false)
+        element.addEventListener("keydown", element.boundKeydown, false);
+        element.addEventListener("keyup", element.boundKeyup, false);
+        element.addEventListener("input", element.boundInput, false);
     }
 
     unbind(element) {
-        element.removeEventListener('keydown',
-            element.boundKeydown, false)
-        element.removeEventListener('keyup',
-            element.boundKeyup, false)
-        element.removeEventListener('input',
-            element.boundInput, false)
+        element.removeEventListener("keydown", element.boundKeydown, false);
+        element.removeEventListener("keyup", element.boundKeyup, false);
+        element.removeEventListener("input", element.boundInput, false);
 
-        delete element.boundKeydown
-        delete element.boundKeyup
-        delete element.boundInput
+        delete element.boundKeydown;
+        delete element.boundKeyup;
+        delete element.boundInput;
     }
 
+    // eslint-disable-next-line
     scroll(instance, e) {
-        instance.isActive = false
-        instance.hideMenu()
+        instance.isActive = false;
+        instance.hideMenu();
     }
 
     keydown(instance, editor, event) {
         if (instance.tribute.isActive && [16, 17, 18, 20].includes(event.keyCode)) {
-            return
+            return;
         }
         if (instance.shouldDeactivate(event)) {
-            instance.tribute.isActive = false
-            instance.tribute.hideMenu()
+            instance.tribute.isActive = false;
+            instance.tribute.hideMenu();
         }
 
-        let element = this
-        instance.commandEvent = false
+        let element = this;
+        instance.commandEvent = false;
 
         TributeEvents.keys().forEach(o => {
             if (o.key === event.keyCode) {
-                instance.commandEvent = true
-                instance.callbacks()[o.value.toLowerCase()](event, element, editor)
+                instance.commandEvent = true;
+                instance.callbacks()[o.value.toLowerCase()](event, element, editor);
             }
-        })
+        });
     }
 
     input(instance, event, editor) {
-        instance.inputEvent = true
-        instance.keyup.call(this, instance, event, editor)
+        instance.inputEvent = true;
+        instance.keyup.call(this, instance, event, editor);
     }
 
     click(instance, event) {
-        let tribute = instance.tribute
+        let tribute = instance.tribute;
         if (tribute.menu && tribute.menu.contains(event.target)) {
-            event.preventDefault()
-            event.stopPropagation()
+            event.preventDefault();
+            event.stopPropagation();
             if (event.target.getAttribute("class") === "header" || event.target.tagName === "UL") {
-                return
+                return;
             }
-            let li = event.target
-            while (li.nodeName.toLowerCase() !== 'li') {
-                li = li.parentNode
+            let li = event.target;
+            while (li.nodeName.toLowerCase() !== "li") {
+                li = li.parentNode;
                 if (!li || li === tribute.menu) {
-                    throw new Error('cannot find the <li> container for the click')
+                    throw new Error("cannot find the <li> container for the click");
                 }
             }
-            tribute.selectItemAtIndex(li.getAttribute('data-index'), event)
-            tribute.hideMenu()
+            tribute.selectItemAtIndex(li.getAttribute("data-index"), event);
+            tribute.hideMenu();
 
-        // TODO: should fire with externalTrigger and target is outside of menu
+            // TODO: should fire with externalTrigger and target is outside of menu
         } else if (tribute.current.element && !tribute.current.externalTrigger) {
-            tribute.current.externalTrigger = false
-            setTimeout(() => tribute.hideMenu())
+            tribute.current.externalTrigger = false;
+            setTimeout(() => tribute.hideMenu());
         }
     }
 
     keyup(instance, editor, event) {
         if (instance.tribute.isActive && [16, 17, 18, 20].includes(event.keyCode)) {
-            return
+            return;
         }
 
         if (instance.inputEvent) {
-            instance.inputEvent = false
+            instance.inputEvent = false;
         }
-        instance.updateSelection(this)
-        if (event.keyCode === 27) return
+        instance.updateSelection(this);
+        if (event.keyCode === 27) return;
 
         if (editor && editor.charCounter && editor.charCounter.count() === 0) {
-            instance.tribute.isActive = false
-            instance.tribute.hideMenu()
-            return
+            instance.tribute.isActive = false;
+            instance.tribute.hideMenu();
+            return;
         }
 
         if (!instance.tribute.allowSpaces && instance.tribute.hasTrailingSpace) {
             instance.tribute.hasTrailingSpace = false;
             instance.commandEvent = true;
             instance.callbacks()["space"](event, this);
-            return
+            return;
         }
 
         if (!instance.tribute.isActive) {
             if (instance.tribute.autocompleteMode) {
-                instance.callbacks().triggerChar(event, this, '')
+                instance.callbacks().triggerChar(event, this, "");
             } else {
-                let keyCode = instance.getKeyCode(instance, this, event)
-    
-                if (isNaN(keyCode) || !keyCode) return
-    
+                let keyCode = instance.getKeyCode(instance, this, event);
+
+                if (isNaN(keyCode) || !keyCode) return;
+
                 let trigger = instance.tribute.triggers().find(trigger => {
-                    return trigger.charCodeAt(0) === keyCode
-                })
-    
-                if (typeof trigger !== 'undefined') {
-                    instance.callbacks().triggerChar(event, this, trigger, true)
+                    return trigger.charCodeAt(0) === keyCode;
+                });
+
+                if (typeof trigger !== "undefined") {
+                    instance.callbacks().triggerChar(event, this, trigger, true);
                 }
             }
         }
 
-        if ((instance.tribute.current.trigger || instance.tribute.autocompleteMode)
-            && instance.commandEvent === false
-            || instance.tribute.isActive && [8, 46].includes(event.keyCode)) {
+        if (
+            ((instance.tribute.current.trigger || instance.tribute.autocompleteMode) &&
+                instance.commandEvent === false) ||
+            (instance.tribute.isActive && [8, 46].includes(event.keyCode))
+        ) {
             if (event.keyCode === 81) {
-                const text = instance.tribute.range.getTextPrecedingCurrentSelection()
+                const text = instance.tribute.range.getTextPrecedingCurrentSelection();
                 if (text.length > 1) {
                     instance.tribute.hideMenu();
-                    return
+                    return;
                 } else {
-                    instance.tribute.showMenuFor(this, true)
+                    instance.tribute.showMenuFor(this, true);
                 }
             } else {
-                instance.tribute.showMenuFor(this, true)
+                instance.tribute.showMenuFor(this, true);
             }
         }
     }
 
     shouldDeactivate(event) {
-        if (!this.tribute.isActive) return false
+        if (!this.tribute.isActive) return false;
 
         if (this.tribute.current.mentionText.length === 0) {
-            let eventKeyPressed = false
+            let eventKeyPressed = false;
             TributeEvents.keys().forEach(o => {
-                if (event.keyCode === o.key) eventKeyPressed = true
-            })
+                if (event.keyCode === o.key) eventKeyPressed = true;
+            });
 
-            return !eventKeyPressed
+            return !eventKeyPressed;
         }
 
-        return false
+        return false;
     }
-
+    // eslint-disable-next-line
     getKeyCode(instance, el, event) {
-        let char
-        let tribute = instance.tribute
-        let info = tribute.range.getTriggerInfo(false, tribute.hasTrailingSpace, true, tribute.allowSpaces, tribute.autocompleteMode)
+        // eslint-disable-next-line
+        let char;
+        let tribute = instance.tribute;
+        let info = tribute.range.getTriggerInfo(
+            false,
+            tribute.hasTrailingSpace,
+            true,
+            tribute.allowSpaces,
+            tribute.autocompleteMode,
+        );
 
         if (info) {
-            return info.mentionTriggerChar.charCodeAt(0)
+            return info.mentionTriggerChar.charCodeAt(0);
         } else {
-            return false
+            return false;
         }
     }
 
     updateSelection(el) {
-        this.tribute.current.element = el
-        let info = this.tribute.range.getTriggerInfo(false, this.tribute.hasTrailingSpace, true, this.tribute.allowSpaces, this.tribute.autocompleteMode)
+        this.tribute.current.element = el;
+        let info = this.tribute.range.getTriggerInfo(
+            false,
+            this.tribute.hasTrailingSpace,
+            true,
+            this.tribute.allowSpaces,
+            this.tribute.autocompleteMode,
+        );
 
         if (info) {
-            this.tribute.current.selectedPath = info.mentionSelectedPath
-            this.tribute.current.mentionText = info.mentionText
-            this.tribute.current.selectedOffset = info.mentionSelectedOffset
+            this.tribute.current.selectedPath = info.mentionSelectedPath;
+            this.tribute.current.mentionText = info.mentionText;
+            this.tribute.current.selectedOffset = info.mentionSelectedOffset;
         }
     }
 
     callbacks() {
         return {
             triggerChar: (e, el, trigger, showMenu = false) => {
-                const text = this.tribute.range.getTextPrecedingCurrentSelection()
-                const words = text.split(/\s/)
-                const lastWord = words[words.length - 1]
-                if (lastWord.split('@').length - 1 > 1) {
+                const text = this.tribute.range.getTextPrecedingCurrentSelection();
+                const words = text.split(/\s/);
+                const lastWord = words[words.length - 1];
+                if (lastWord.split("@").length - 1 > 1) {
                     return;
                 }
-                if (lastWord.trim()[0] !== '@') {
-                    return
+                if (lastWord.trim()[0] !== "@") {
+                    return;
                 }
-                let tribute = this.tribute
-                tribute.current.trigger = trigger
+                let tribute = this.tribute;
+                tribute.current.trigger = trigger;
 
                 let collectionItem = tribute.collection.find(item => {
-                    return item.trigger === trigger
-                })
+                    return item.trigger === trigger;
+                });
 
-                tribute.current.collection = collectionItem
-                if (tribute.inputEvent || showMenu) tribute.showMenuFor(el, true)
+                tribute.current.collection = collectionItem;
+                if (tribute.inputEvent || showMenu) tribute.showMenuFor(el, true);
             },
+            // eslint-disable-next-line
             enter: (e, el) => {
                 // choose selection
                 if (this.tribute.isActive && this.tribute.current.filteredItems) {
-                    e.preventDefault()
-                    e.stopPropagation()
+                    e.preventDefault();
+                    e.stopPropagation();
                     setTimeout(() => {
-                        this.tribute.selectItemAtIndex(this.tribute.menuSelected, e)
-                        this.tribute.hideMenu()
-                    }, 0)
+                        this.tribute.selectItemAtIndex(this.tribute.menuSelected, e);
+                        this.tribute.hideMenu();
+                    }, 0);
                 }
             },
             comma: (e, el) => {
                 if (this.tribute.isActive) {
                     if (this.tribute.selectWithComma) {
-                        this.callbacks().enter(e, el)
+                        this.callbacks().enter(e, el);
                     }
                 }
             },
+            // eslint-disable-next-line
             escape: (e, el) => {
                 if (this.tribute.isActive) {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    this.tribute.isActive = false
-                    this.tribute.hideMenu()
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.tribute.isActive = false;
+                    this.tribute.hideMenu();
                 }
             },
             tab: (e, el) => {
                 // choose first match
-                this.callbacks().enter(e, el)
+                this.callbacks().enter(e, el);
             },
+            // eslint-disable-next-line
             space: (e, el, editor) => {
                 if (this.tribute.isActive) {
                     if (this.tribute.spaceSelectsMatch) {
-                        this.callbacks().enter(e, el)
+                        this.callbacks().enter(e, el);
                     } else if (!this.tribute.allowSpaces) {
-                        e.stopPropagation()
+                        e.stopPropagation();
                         setTimeout(() => {
-                            this.tribute.hideMenu()
-                            this.tribute.isActive = false
+                            this.tribute.hideMenu();
+                            this.tribute.isActive = false;
                         }, 0);
                     }
                 }
                 const text = this.tribute.range.getTextPrecedingCurrentSelection().trim();
                 if (text.lastIndexOf(this.tribute.current.trigger) === text.length - 1) {
-                    e.stopPropagation()
+                    e.stopPropagation();
                     setTimeout(() => {
-                        this.tribute.hideMenu()
-                        this.tribute.isActive = false
+                        this.tribute.hideMenu();
+                        this.tribute.isActive = false;
                     }, 0);
                 }
             },
+            // eslint-disable-next-line
             up: (e, el) => {
                 // navigate up ul
                 if (this.tribute.isActive && this.tribute.current.filteredItems) {
-                    e.preventDefault()
-                    e.stopPropagation()
+                    e.preventDefault();
+                    e.stopPropagation();
                     let count = this.tribute.current.filteredItems.length,
-                        selected = this.tribute.menuSelected
+                        selected = this.tribute.menuSelected;
 
                     if (count > selected && selected > 0) {
-                        this.tribute.menuSelected--
-                        this.setActiveLi()
+                        this.tribute.menuSelected--;
+                        this.setActiveLi();
                     } else if (selected === 0) {
-                      this.tribute.menuSelected = count - 1
-                      this.setActiveLi()
-                      this.tribute.menu.querySelector("ul").scrollTop = this.tribute.menu.querySelector("ul").offsetHeight
+                        this.tribute.menuSelected = count - 1;
+                        this.setActiveLi();
+                        this.tribute.menu.querySelector("ul").scrollTop = this.tribute.menu.querySelector(
+                            "ul",
+                        ).offsetHeight;
                     }
                 }
             },
+            // eslint-disable-next-line
             down: (e, el) => {
                 // navigate down ul
                 if (this.tribute.isActive && this.tribute.current.filteredItems) {
-                    e.preventDefault()
-                    e.stopPropagation()
+                    e.preventDefault();
+                    e.stopPropagation();
                     let count = this.tribute.current.filteredItems.length - 1,
-                        selected = this.tribute.menuSelected
+                        selected = this.tribute.menuSelected;
 
                     if (count > selected) {
-                        this.tribute.menuSelected++
-                        this.setActiveLi()
+                        this.tribute.menuSelected++;
+                        this.setActiveLi();
                     } else if (count === selected) {
-                        this.tribute.menuSelected = 0
-                        this.setActiveLi()
-                        this.tribute.menu.querySelector("ul").scrollTop = 0
+                        this.tribute.menuSelected = 0;
+                        this.setActiveLi();
+                        this.tribute.menu.querySelector("ul").scrollTop = 0;
                     }
                 }
             },
             delete: (e, el) => {
                 if (this.tribute.isActive && this.tribute.current.mentionText.length < 1) {
-                    this.tribute.hideMenu()
+                    this.tribute.hideMenu();
                 } else if (this.tribute.isActive) {
-                    this.tribute.showMenuFor(el)
+                    this.tribute.showMenuFor(el);
                 } else if (!this.tribute.isActive) {
-                    const text = this.tribute.range.getTextPrecedingCurrentSelection()
-                    const words = text.split(" ")
-                    if (words[words.length - 1].split('@').length - 1 > 1) {
+                    const text = this.tribute.range.getTextPrecedingCurrentSelection();
+                    const words = text.split(" ");
+                    if (words[words.length - 1].split("@").length - 1 > 1) {
                         return;
                     }
-                    if (words[words.length - 1].trim()[0] !== '@') {
-                        return
+                    if (words[words.length - 1].trim()[0] !== "@") {
+                        return;
                     }
-                    this.tribute.inputEvent = true
-                    this.callbacks().triggerChar(e, el, (this.tribute.current.trigger || "@"), true)
+                    this.tribute.inputEvent = true;
+                    this.callbacks().triggerChar(e, el, this.tribute.current.trigger || "@", true);
                 }
-            }
-        }
+            },
+        };
     }
 
     setActiveLi(index) {
-        let lis = this.tribute.menu.querySelectorAll('li'),
-            length = lis.length >>> 0
+        let lis = this.tribute.menu.querySelectorAll("li"),
+            length = lis.length >>> 0;
 
-        if (index) this.tribute.menuSelected = parseInt(index)
+        if (index) this.tribute.menuSelected = parseInt(index);
 
         for (let i = 0; i < length; i++) {
-            let li = lis[i]
+            let li = lis[i];
             if (i === this.tribute.menuSelected) {
-                li.classList.add(this.tribute.current.collection.selectClass)
+                li.classList.add(this.tribute.current.collection.selectClass);
 
-                let liClientRect = li.getBoundingClientRect()
-                let menuClientRect = this.tribute.menu.querySelector("ul").getBoundingClientRect()
+                let liClientRect = li.getBoundingClientRect();
+                let menuClientRect = this.tribute.menu.querySelector("ul").getBoundingClientRect();
 
                 if (liClientRect.bottom > menuClientRect.bottom) {
-                    let scrollDistance = liClientRect.bottom - menuClientRect.bottom
-                    this.tribute.menu.querySelector("ul").scrollTop += scrollDistance
+                    let scrollDistance = liClientRect.bottom - menuClientRect.bottom;
+                    this.tribute.menu.querySelector("ul").scrollTop += scrollDistance;
                 } else if (liClientRect.top < menuClientRect.top) {
-                    let scrollDistance = menuClientRect.top - liClientRect.top
-                    this.tribute.menu.querySelector("ul").scrollTop -= scrollDistance
+                    let scrollDistance = menuClientRect.top - liClientRect.top;
+                    this.tribute.menu.querySelector("ul").scrollTop -= scrollDistance;
                 }
-
             } else {
-                li.classList.remove(this.tribute.current.collection.selectClass)
+                li.classList.remove(this.tribute.current.collection.selectClass);
             }
         }
     }
 
     getFullHeight(elem, includeMargin) {
-      let height = elem.getBoundingClientRect().height
+        let height = elem.getBoundingClientRect().height;
 
-      if (includeMargin) {
-        let style = elem.currentStyle || window.getComputedStyle(elem)
-        return height + parseFloat(style.marginTop) + parseFloat(style.marginBottom)
-      }
+        if (includeMargin) {
+            let style = elem.currentStyle || window.getComputedStyle(elem);
+            return height + parseFloat(style.marginTop) + parseFloat(style.marginBottom);
+        }
 
-      return height
+        return height;
     }
 }
 

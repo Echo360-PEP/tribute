@@ -1,3 +1,4 @@
+// eslint-disable-next-line
 import TributeUtils from "./utils";
 import TributeEvents from "./TributeEvents";
 import TributeMenuEvents from "./TributeMenuEvents";
@@ -8,13 +9,13 @@ class Tribute {
     constructor({
         values = null,
         iframe = null,
-        selectClass = 'highlight',
-        trigger = '@',
+        selectClass = "highlight",
+        trigger = "@",
         autocompleteMode = false,
         selectTemplate = null,
         menuItemTemplate = null,
-        lookup = 'key',
-        fillAttr = 'value',
+        lookup = "key",
+        fillAttr = "value",
         collection = null,
         menuContainer = null,
         scrollContainer = null,
@@ -31,92 +32,107 @@ class Tribute {
         isValidSelection = null,
         menuItemLimit = null,
     }) {
-        this.autocompleteMode = autocompleteMode
-        this.menuSelected = 0
-        this.current = {}
-        this.inputEvent = false
-        this.isActive = false
-        this.menuContainer = menuContainer
-        this.scrollContainer = scrollContainer
-        this.allowSpaces = allowSpaces
-        this.replaceTextSuffix = replaceTextSuffix
-        this.positionMenu = positionMenu
+        this.autocompleteMode = autocompleteMode;
+        this.menuSelected = 0;
+        this.current = {};
+        this.inputEvent = false;
+        this.isActive = false;
+        this.menuContainer = menuContainer;
+        this.scrollContainer = scrollContainer;
+        this.allowSpaces = allowSpaces;
+        this.replaceTextSuffix = replaceTextSuffix;
+        this.positionMenu = positionMenu;
         this.hasTrailingSpace = false;
         this.spaceSelectsMatch = spaceSelectsMatch;
         this.selectWithComma = selectWithComma;
-        this.invalidEvent = document.createEvent('Event');
-        this.invalidEvent.initEvent('invalid', true, true);
+        this.invalidEvent = document.createEvent("Event");
+        this.invalidEvent.initEvent("invalid", true, true);
 
         if (this.autocompleteMode) {
-            trigger = ''
-            allowSpaces = false
+            trigger = "";
+            allowSpaces = false;
         }
 
         if (values) {
-            this.collection = [{
-                // symbol that starts the lookup
-                trigger: trigger,
+            this.collection = [
+                {
+                    // symbol that starts the lookup
+                    trigger: trigger,
 
-                // is it wrapped in an iframe
-                iframe: iframe,
+                    // is it wrapped in an iframe
+                    iframe: iframe,
 
-                // class applied to selected item
-                selectClass: selectClass,
+                    // class applied to selected item
+                    selectClass: selectClass,
 
-                // function called on select that retuns the content to insert
-                selectTemplate: (selectTemplate || Tribute.defaultSelectTemplate).bind(this),
+                    // function called on select that retuns the content to insert
+                    selectTemplate: (selectTemplate || Tribute.defaultSelectTemplate).bind(this),
 
-                // function called that returns content for an item
-                menuItemTemplate: (menuItemTemplate || Tribute.defaultMenuItemTemplate).bind(this),
+                    // function called that returns content for an item
+                    menuItemTemplate: (menuItemTemplate || Tribute.defaultMenuItemTemplate).bind(this),
 
-                // function called when menu is empty, disables hiding of menu.
-                noMatchTemplate: (t => {
-                    if (typeof t === 'function') {
-                        return t.bind(this)
-                    }
+                    // function called when menu is empty, disables hiding of menu.
+                    noMatchTemplate: (t => {
+                        if (typeof t === "function") {
+                            return t.bind(this);
+                        }
 
-                    return noMatchTemplate || function () {return ''}.bind(this)
-                })(noMatchTemplate),
+                        return (
+                            noMatchTemplate ||
+                            function() {
+                                return "";
+                            }.bind(this)
+                        );
+                    })(noMatchTemplate),
 
-                headerTemplate: (t => {
-                    if (typeof t === 'function') {
-                        return t.bind(this)
-                    }
+                    headerTemplate: (t => {
+                        if (typeof t === "function") {
+                            return t.bind(this);
+                        }
 
-                    return headerTemplate || function () {return ''}.bind(this)
-                })(headerTemplate),
+                        return (
+                            headerTemplate ||
+                            function() {
+                                return "";
+                            }.bind(this)
+                        );
+                    })(headerTemplate),
 
-                // column to search against in the object
-                lookup: lookup,
+                    // column to search against in the object
+                    lookup: lookup,
 
-                // column that contains the content to insert by default
-                fillAttr: fillAttr,
+                    // column that contains the content to insert by default
+                    fillAttr: fillAttr,
 
-                // array of objects or a function returning an array of objects
-                values: values,
+                    // array of objects or a function returning an array of objects
+                    values: values,
 
-                requireLeadingSpace: requireLeadingSpace,
+                    requireLeadingSpace: requireLeadingSpace,
 
-                searchOpts: searchOpts,
+                    searchOpts: searchOpts,
 
-                editor: editor,
+                    editor: editor,
 
-                selectWithComma: selectWithComma,
+                    selectWithComma: selectWithComma,
 
-                isValidSelection: (t => {
-                    if (typeof t === 'function') {
-                        return t.bind(this)
-                    }
+                    isValidSelection: (t => {
+                        if (typeof t === "function") {
+                            return t.bind(this);
+                        }
 
-                    return isValidSelection || function () {return ''}.bind(this)
-                })(isValidSelection),
-                
-                menuItemLimit: menuItemLimit,
-            }]
-        }
-        else if (collection) {
-            if (this.autocompleteMode)
-                console.warn('Tribute in autocomplete mode does not work for collections')
+                        return (
+                            isValidSelection ||
+                            function() {
+                                return "";
+                            }.bind(this)
+                        );
+                    })(isValidSelection),
+
+                    menuItemLimit: menuItemLimit,
+                },
+            ];
+        } else if (collection) {
+            if (this.autocompleteMode) console.warn("Tribute in autocomplete mode does not work for collections");
             this.collection = collection.map(item => {
                 return {
                     trigger: item.trigger || trigger,
@@ -126,18 +142,18 @@ class Tribute {
                     menuItemTemplate: (item.menuItemTemplate || Tribute.defaultMenuItemTemplate).bind(this),
                     // function called when menu is empty, disables hiding of menu.
                     noMatchTemplate: (t => {
-                        if (typeof t === 'function') {
-                            return t.bind(this)
+                        if (typeof t === "function") {
+                            return t.bind(this);
                         }
 
-                        return null
+                        return null;
                     })(noMatchTemplate),
                     headerTemplate: (t => {
-                        if (typeof t === 'function') {
-                            return t.bind(this)
+                        if (typeof t === "function") {
+                            return t.bind(this);
                         }
 
-                        return null
+                        return null;
                     })(headerTemplate),
                     lookup: item.lookup || lookup,
                     fillAttr: item.fillAttr || fillAttr,
@@ -146,241 +162,246 @@ class Tribute {
                     searchOpts: item.searchOpts || searchOpts,
                     editor: item.editor || editor,
                     isValidSelection: (t => {
-                        if (typeof t === 'function') {
-                            return t.bind(this)
+                        if (typeof t === "function") {
+                            return t.bind(this);
                         }
 
-                        return null
+                        return null;
                     })(isValidSelection),
                     menuItemLimit: item.menuItemLimit || menuItemLimit,
-                }
-            })
-        }
-        else {
-            throw new Error('[Tribute] No collection specified.')
+                };
+            });
+        } else {
+            throw new Error("[Tribute] No collection specified.");
         }
 
-        new TributeRange(this)
-        new TributeEvents(this)
-        new TributeMenuEvents(this)
-        new TributeSearch(this)
+        new TributeRange(this);
+        new TributeEvents(this);
+        new TributeMenuEvents(this);
+        new TributeSearch(this);
     }
 
     static defaultSelectTemplate(item) {
-      if (typeof item === 'undefined') return null;
-      if (this.range.isContentEditable(this.current.element)) {
-          return '<span class="tribute-mention">' + (this.current.collection.trigger + item.original[this.current.collection.fillAttr]) + '</span>';
-      }
+        if (typeof item === "undefined") return null;
+        if (this.range.isContentEditable(this.current.element)) {
+            return (
+                '<span class="tribute-mention">' +
+                (this.current.collection.trigger + item.original[this.current.collection.fillAttr]) +
+                "</span>"
+            );
+        }
 
-      return this.current.collection.trigger + item.original[this.current.collection.fillAttr];
+        return this.current.collection.trigger + item.original[this.current.collection.fillAttr];
     }
 
     static defaultMenuItemTemplate(matchItem) {
-        return matchItem.string
+        return matchItem.string;
     }
 
     static inputTypes() {
-        return ['TEXTAREA', 'INPUT']
+        return ["TEXTAREA", "INPUT"];
     }
 
     triggers() {
         return this.collection.map(config => {
-            return config.trigger
-        })
+            return config.trigger;
+        });
     }
 
     attach(el, editor) {
         if (!el) {
-            throw new Error('[Tribute] Must pass in a DOM node or NodeList.')
+            throw new Error("[Tribute] Must pass in a DOM node or NodeList.");
         }
 
         // Check if it is a jQuery collection
-        if (typeof jQuery !== 'undefined' && el instanceof jQuery) {
-            el = el.get()
+        if (typeof jQuery !== "undefined" && el instanceof window.jQuery) {
+            el = el.get();
         }
 
         // Is el an Array/Array-like object?
         if (el.constructor === NodeList || el.constructor === HTMLCollection || el.constructor === Array) {
-            let length = el.length
+            let length = el.length;
             for (var i = 0; i < length; ++i) {
-                this._attach(el[i])
+                this._attach(el[i]);
             }
         } else {
-            this._attach(el, editor)
+            this._attach(el, editor);
         }
     }
 
     _attach(el, editor) {
-        if (el.hasAttribute('data-tribute')) {
-            console.warn('Tribute was already bound to ' + el.nodeName)
+        if (el.hasAttribute("data-tribute")) {
+            console.warn("Tribute was already bound to " + el.nodeName);
         }
 
-        this.ensureEditable(el)
-        this.events.bind(el, editor)
-        
+        this.ensureEditable(el);
+        this.events.bind(el, editor);
+
         if (this.scrollContainer) {
-            this.scrollContainer.addEventListener('scroll', this.scrollEvent.bind(this) )
+            this.scrollContainer.addEventListener("scroll", this.scrollEvent.bind(this));
         }
 
-        el.setAttribute('data-tribute', true)
+        el.setAttribute("data-tribute", true);
     }
 
     scrollEvent(e) {
-        this.events.scroll(this, e)
+        this.events.scroll(this, e);
     }
 
     ensureEditable(element) {
         if (Tribute.inputTypes().indexOf(element.nodeName) === -1) {
             if (element.contentEditable) {
-                element.contentEditable = true
+                element.contentEditable = true;
             } else {
-                throw new Error('[Tribute] Cannot bind to ' + element.nodeName)
+                throw new Error("[Tribute] Cannot bind to " + element.nodeName);
             }
         }
     }
 
     createMenu() {
-        let wrapper = this.range.getDocument().createElement('div'),
-            ul = this.range.getDocument().createElement('ul')
+        let wrapper = this.range.getDocument().createElement("div"),
+            ul = this.range.getDocument().createElement("ul");
 
-        wrapper.className = 'tribute-container'
-        wrapper.appendChild(ul)
+        wrapper.className = "tribute-container";
+        wrapper.appendChild(ul);
 
         if (this.menuContainer) {
-            return this.menuContainer.appendChild(wrapper)
+            return this.menuContainer.appendChild(wrapper);
         }
 
-        return this.range.getDocument().body.appendChild(wrapper)
+        return this.range.getDocument().body.appendChild(wrapper);
     }
 
     showMenuFor(element, scrollTo) {
         // Only proceed if menu isn't already shown for the current element & mentionText
-        if (this.isActive && this.current.element === element && this.current.mentionText === this.currentMentionTextSnapshot) {
-          return
+        if (
+            this.isActive &&
+            this.current.element === element &&
+            this.current.mentionText === this.currentMentionTextSnapshot
+        ) {
+            return;
         }
-        this.currentMentionTextSnapshot = this.current.mentionText
+        this.currentMentionTextSnapshot = this.current.mentionText;
 
         // create the menu if it doesn't exist.
         if (!this.menu) {
-            this.menu = this.createMenu()
-            element.tributeMenu = this.menu
-            this.menuEvents.bind(this.menu)
+            this.menu = this.createMenu();
+            element.tributeMenu = this.menu;
+            this.menuEvents.bind(this.menu);
         }
 
-        this.isActive = true
-        this.menuSelected = 0
+        this.isActive = true;
+        this.menuSelected = 0;
 
         if (!this.current.mentionText) {
-            this.current.mentionText = ''
+            this.current.mentionText = "";
         }
 
         const processValues = (values, text) => {
             // Tribute may not be active any more by the time the value callback returns
             if (!this.isActive) {
-                return
+                return;
             }
 
             let items = this.search.filter(this.current.mentionText, values, {
-                pre: this.current.collection.searchOpts.pre || '<span>',
-                post: this.current.collection.searchOpts.post || '</span>',
-                extract: (el) => {
-                    if (typeof this.current.collection.lookup === 'string') {
-                        return el[this.current.collection.lookup]
-                    } else if (typeof this.current.collection.lookup === 'function') {
-                        return this.current.collection.lookup(el, this.current.mentionText)
+                pre: this.current.collection.searchOpts.pre || "<span>",
+                post: this.current.collection.searchOpts.post || "</span>",
+                extract: el => {
+                    if (typeof this.current.collection.lookup === "string") {
+                        return el[this.current.collection.lookup];
+                    } else if (typeof this.current.collection.lookup === "function") {
+                        return this.current.collection.lookup(el, this.current.mentionText);
                     } else {
-                        throw new Error('Invalid lookup attribute, lookup must be string or function.')
+                        throw new Error("Invalid lookup attribute, lookup must be string or function.");
                     }
-                }
-            })
+                },
+            });
 
-            this.current.filteredItems = items
+            this.current.filteredItems = items;
 
-            let ul = this.menu.querySelector('ul')
+            let ul = this.menu.querySelector("ul");
 
-            this.range.positionMenuAtCaret(scrollTo)
-            
+            this.range.positionMenuAtCaret(scrollTo);
+
             if (this.current.collection.headerTemplate && this.current.collection.headerTemplate(text)) {
-                const header = document.createElement('div')
-                header.setAttribute("class", "header")
-                header.innerHTML = this.current.collection.headerTemplate(text)
-                const oldHeader = this.menu.querySelector(".header")
+                const header = document.createElement("div");
+                header.setAttribute("class", "header");
+                header.innerHTML = this.current.collection.headerTemplate(text);
+                const oldHeader = this.menu.querySelector(".header");
                 if (oldHeader && oldHeader.remove) {
-                    oldHeader.remove()
+                    oldHeader.remove();
                 } else if (oldHeader && !oldHeader.remove) {
-                    oldHeader.parentNode.removeChild(oldHeader)
+                    oldHeader.parentNode.removeChild(oldHeader);
                 }
-                this.menu.insertBefore(header, this.menu.childNodes[0])
+                this.menu.insertBefore(header, this.menu.childNodes[0]);
             }
 
             if (!items.length) {
-                let noMatchEvent = new CustomEvent('tribute-no-match', { detail: this.menu })
-                this.current.element.dispatchEvent(noMatchEvent)
+                let noMatchEvent = new CustomEvent("tribute-no-match", { detail: this.menu });
+                this.current.element.dispatchEvent(noMatchEvent);
                 if (!this.current.collection.noMatchTemplate) {
-                    this.hideMenu()
+                    this.hideMenu();
                 } else {
-                    ul.innerHTML = this.current.collection.noMatchTemplate()
+                    ul.innerHTML = this.current.collection.noMatchTemplate();
                 }
 
-                return
+                return;
             }
 
             if (this.current.collection.menuItemLimit) {
-                items = items.slice(0, this.current.collection.menuItemLimit)
+                items = items.slice(0, this.current.collection.menuItemLimit);
             }
 
-            ul.innerHTML = ''
-            let fragment = this.range.getDocument().createDocumentFragment()
+            ul.innerHTML = "";
+            let fragment = this.range.getDocument().createDocumentFragment();
 
             items.forEach((item, index) => {
-                let li = this.range.getDocument().createElement('li')
-                li.setAttribute('data-index', index)
-                li.addEventListener('mousemove', (e) => {
-                  let li = e.target;
-                  let index = li.getAttribute('data-index') || (li.parentNode && li.parentNode.getAttribute('data-index'))
+                let li = this.range.getDocument().createElement("li");
+                li.setAttribute("data-index", index);
+                li.addEventListener("mousemove", e => {
+                    let li = e.target;
+                    let index =
+                        li.getAttribute("data-index") || (li.parentNode && li.parentNode.getAttribute("data-index"));
                     if (e.movementY !== 0) {
-                        this.events.setActiveLi(index)
+                        this.events.setActiveLi(index);
                     }
-                })
+                });
                 if (this.menuSelected === index) {
-                  li.className = this.current.collection.selectClass
+                    li.className = this.current.collection.selectClass;
                 }
-                li.innerHTML = this.current.collection.menuItemTemplate(item)
-                fragment.appendChild(li)
-            })
-            ul.appendChild(fragment)
-        }
+                li.innerHTML = this.current.collection.menuItemTemplate(item);
+                fragment.appendChild(li);
+            });
+            ul.appendChild(fragment);
+        };
 
-        if (typeof this.current.collection.values === 'function') {
-            this.current.collection.values(this.current.mentionText, processValues)
+        if (typeof this.current.collection.values === "function") {
+            this.current.collection.values(this.current.mentionText, processValues);
         } else {
-            processValues(this.current.collection.values, this.current.mentionText)
+            processValues(this.current.collection.values, this.current.mentionText);
         }
-        this.menu.querySelector("ul").scrollTop = 0
+        this.menu.querySelector("ul").scrollTop = 0;
     }
 
     showMenuForCollection(element, collectionIndex) {
         if (element !== document.activeElement) {
-            this.placeCaretAtEnd(element)
+            this.placeCaretAtEnd(element);
         }
 
-        this.current.collection = this.collection[collectionIndex || 0]
-        this.current.externalTrigger = true
-        this.current.element = element
+        this.current.collection = this.collection[collectionIndex || 0];
+        this.current.externalTrigger = true;
+        this.current.element = element;
 
-        if (element.isContentEditable)
-            this.insertTextAtCursor(this.current.collection.trigger)
-        else
-            this.insertAtCaret(element, this.current.collection.trigger)
+        if (element.isContentEditable) this.insertTextAtCursor(this.current.collection.trigger);
+        else this.insertAtCaret(element, this.current.collection.trigger);
 
-        this.showMenuFor(element)
+        this.showMenuFor(element);
     }
 
     // TODO: make sure this works for inputs/textareas
     placeCaretAtEnd(el) {
         el.focus();
-        if (typeof window.getSelection != "undefined"
-                && typeof document.createRange != "undefined") {
+        if (typeof window.getSelection != "undefined" && typeof document.createRange != "undefined") {
             var range = document.createRange();
             range.selectNodeContents(el);
             range.collapse(false);
@@ -397,16 +418,17 @@ class Tribute {
 
     // for contenteditable
     insertTextAtCursor(text) {
+        // eslint-disable-next-line
         var sel, range, html;
         sel = window.getSelection();
         range = sel.getRangeAt(0);
         range.deleteContents();
         var textNode = document.createTextNode(text);
         range.insertNode(textNode);
-        range.selectNodeContents(textNode)
-        range.collapse(false)
-        sel.removeAllRanges()
-        sel.addRange(range)
+        range.selectNodeContents(textNode);
+        range.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(range);
     }
 
     // for regular inputs
@@ -414,8 +436,8 @@ class Tribute {
         var scrollPos = textarea.scrollTop;
         var caretPos = textarea.selectionStart;
 
-        var front = (textarea.value).substring(0, caretPos);
-        var back = (textarea.value).substring(textarea.selectionEnd, textarea.value.length);
+        var front = textarea.value.substring(0, caretPos);
+        var back = textarea.value.substring(textarea.selectionEnd, textarea.value.length);
         textarea.value = front + text + back;
         caretPos = caretPos + text.length;
         textarea.selectionStart = caretPos;
@@ -426,93 +448,96 @@ class Tribute {
 
     hideMenu() {
         if (this.menu) {
-            this.menu.style.cssText = 'display: none;'
-            this.isActive = false
-            this.menuSelected = 0
-            this.current = {}
+            this.menu.style.cssText = "display: none;";
+            this.isActive = false;
+            this.menuSelected = 0;
+            this.current = {};
         }
     }
 
     selectItemAtIndex(index, originalEvent) {
-        index = parseInt(index)
-        if (typeof index !== 'number' || isNaN(index)) return
-        let item = this.current.filteredItems[index]
-        if (typeof this.current.collection.isValidSelection === 'function' && this.current.collection.isValidSelection(item, this.current.collection.editor) === false) {
-            this.current.collection.editor.el.dispatchEvent(this.invalidEvent)
-            return
+        index = parseInt(index);
+        if (typeof index !== "number" || isNaN(index)) return;
+        let item = this.current.filteredItems[index];
+        if (
+            typeof this.current.collection.isValidSelection === "function" &&
+            this.current.collection.isValidSelection(item, this.current.collection.editor) === false
+        ) {
+            this.current.collection.editor.el.dispatchEvent(this.invalidEvent);
+            return;
         }
-        let content = this.current.collection.selectTemplate(item)
-        if (content !== null) this.replaceText(content, originalEvent, item)
+        let content = this.current.collection.selectTemplate(item);
+        if (content !== null) this.replaceText(content, originalEvent, item);
     }
 
     replaceText(content, originalEvent, item) {
-        this.range.replaceTriggerText(content, true, true, originalEvent, item)
+        this.range.replaceTriggerText(content, true, true, originalEvent, item);
     }
 
     _append(collection, newValues, replace) {
-        if (typeof collection.values === 'function') {
-            throw new Error('Unable to append to values, as it is a function.')
+        if (typeof collection.values === "function") {
+            throw new Error("Unable to append to values, as it is a function.");
         } else if (!replace) {
-            collection.values = collection.values.concat(newValues)
+            collection.values = collection.values.concat(newValues);
         } else {
-            collection.values = newValues
+            collection.values = newValues;
         }
     }
 
     append(collectionIndex, newValues, replace) {
-        let index = parseInt(collectionIndex)
-        if (typeof index !== 'number') throw new Error('please provide an index for the collection to update.')
+        let index = parseInt(collectionIndex);
+        if (typeof index !== "number") throw new Error("please provide an index for the collection to update.");
 
-        let collection = this.collection[index]
+        let collection = this.collection[index];
 
-        this._append(collection, newValues, replace)
+        this._append(collection, newValues, replace);
     }
 
     appendCurrent(newValues, replace) {
         if (this.isActive) {
-            this._append(this.current.collection, newValues, replace)
+            this._append(this.current.collection, newValues, replace);
         } else {
-            throw new Error('No active state. Please use append instead and pass an index.')
+            throw new Error("No active state. Please use append instead and pass an index.");
         }
     }
 
     detach(el) {
         if (!el) {
-            throw new Error('[Tribute] Must pass in a DOM node or NodeList.')
+            throw new Error("[Tribute] Must pass in a DOM node or NodeList.");
         }
 
         // Check if it is a jQuery collection
-        if (typeof jQuery !== 'undefined' && el instanceof jQuery) {
-            el = el.get()
+        if (typeof jQuery !== "undefined" && el instanceof window.jQuery) {
+            el = el.get();
         }
 
         // Is el an Array/Array-like object?
         if (el.constructor === NodeList || el.constructor === HTMLCollection || el.constructor === Array) {
-            let length = el.length
+            let length = el.length;
             for (var i = 0; i < length; ++i) {
-                this._detach(el[i])
+                this._detach(el[i]);
             }
         } else {
-            this._detach(el)
+            this._detach(el);
         }
     }
 
     _detach(el) {
-        this.events.unbind(el)
+        this.events.unbind(el);
         if (el.tributeMenu) {
-            this.menuEvents.unbind(el.tributeMenu)
+            this.menuEvents.unbind(el.tributeMenu);
         }
         if (this.scrollContainer) {
-            this.scrollContainer.removeEventListener('scroll', this.scrollEvent)
+            this.scrollContainer.removeEventListener("scroll", this.scrollEvent);
         }
 
         setTimeout(() => {
-            el.removeAttribute('data-tribute')
-            this.isActive = false
+            el.removeAttribute("data-tribute");
+            this.isActive = false;
             if (el.tributeMenu) {
-                el.tributeMenu.remove()
+                el.tributeMenu.remove();
             }
-        })
+        });
     }
 }
 

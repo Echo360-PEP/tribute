@@ -1,68 +1,72 @@
 class TributeMenuEvents {
     constructor(tribute) {
-        this.tribute = tribute
-        this.tribute.menuEvents = this
-        this.menu = this.tribute.menu
+        this.tribute = tribute;
+        this.tribute.menuEvents = this;
+        this.menu = this.tribute.menu;
     }
 
+    // eslint-disable-next-line
     bind(menu) {
-        this.menuClickEvent = this.tribute.events.click.bind(null, this)
-        this.menuContainerScrollEvent = this.debounce(() => {
-            if (this.tribute.isActive) {
-                this.tribute.showMenuFor(this.tribute.current.element, false)
-            }
-        }, 300, false)
-        this.windowResizeEvent = this.debounce(() => {
-            if (this.tribute.isActive) {
-                this.tribute.range.positionMenuAtCaret(true)
-            }
-        }, 300, false)
+        this.menuClickEvent = this.tribute.events.click.bind(null, this);
+        this.menuContainerScrollEvent = this.debounce(
+            () => {
+                if (this.tribute.isActive) {
+                    this.tribute.showMenuFor(this.tribute.current.element, false);
+                }
+            },
+            300,
+            false,
+        );
+        this.windowResizeEvent = this.debounce(
+            () => {
+                if (this.tribute.isActive) {
+                    this.tribute.range.positionMenuAtCaret(true);
+                }
+            },
+            300,
+            false,
+        );
 
         // fixes IE11 issues with mousedown
-        this.tribute.range.getDocument().addEventListener('MSPointerDown',
-            this.menuClickEvent, false)
-        this.tribute.range.getDocument().addEventListener('mousedown',
-            this.menuClickEvent, false)
-        window.addEventListener('resize', this.windowResizeEvent)
+        this.tribute.range.getDocument().addEventListener("MSPointerDown", this.menuClickEvent, false);
+        this.tribute.range.getDocument().addEventListener("mousedown", this.menuClickEvent, false);
+        window.addEventListener("resize", this.windowResizeEvent);
 
         if (this.menuContainer) {
-            this.menuContainer.addEventListener('scroll', this.menuContainerScrollEvent, false)
+            this.menuContainer.addEventListener("scroll", this.menuContainerScrollEvent, false);
         } else {
-            window.addEventListener('scroll', this.menuContainerScrollEvent)
+            window.addEventListener("scroll", this.menuContainerScrollEvent);
         }
-
     }
 
+    // eslint-disable-next-line
     unbind(menu) {
-        this.tribute.range.getDocument().removeEventListener('mousedown',
-            this.menuClickEvent, false)
-        this.tribute.range.getDocument().removeEventListener('MSPointerDown',
-            this.menuClickEvent, false)
-        window.removeEventListener('resize', this.windowResizeEvent)
+        this.tribute.range.getDocument().removeEventListener("mousedown", this.menuClickEvent, false);
+        this.tribute.range.getDocument().removeEventListener("MSPointerDown", this.menuClickEvent, false);
+        window.removeEventListener("resize", this.windowResizeEvent);
 
         if (this.menuContainer) {
-            this.menuContainer.removeEventListener('scroll', this.menuContainerScrollEvent, false)
+            this.menuContainer.removeEventListener("scroll", this.menuContainerScrollEvent, false);
         } else {
-            window.removeEventListener('scroll', this.menuContainerScrollEvent)
+            window.removeEventListener("scroll", this.menuContainerScrollEvent);
         }
     }
 
     debounce(func, wait, immediate) {
-        var timeout
+        var timeout;
         return () => {
             var context = this,
-                args = arguments
+                args = arguments;
             var later = () => {
-                timeout = null
-                if (!immediate) func.apply(context, args)
-            }
-            var callNow = immediate && !timeout
-            clearTimeout(timeout)
-            timeout = setTimeout(later, wait)
-            if (callNow) func.apply(context, args)
-        }
+                timeout = null;
+                if (!immediate) func.apply(context, args);
+            };
+            var callNow = immediate && !timeout;
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
+            if (callNow) func.apply(context, args);
+        };
     }
 }
-
 
 export default TributeMenuEvents;

@@ -1,7 +1,7 @@
 /**
-* Tribute.js
-* Native ES6 JavaScript @mention Plugin
-**/
+ * Tribute.js
+ * Native ES6 JavaScript @mention Plugin
+ **/
 
 import Tribute from "./Tribute";
 

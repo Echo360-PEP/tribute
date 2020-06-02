@@ -17,7 +17,7 @@
   z-index: 999; }
   .tribute-container .header {
     height: 60px;
-    border-bottom: 1px solid #EEEEEE;
+    border-bottom: 1px solid #eeeeee;
     display: flex;
     align-items: center;
     font-weight: 600;
@@ -39,7 +39,7 @@
       height: 56px;
       padding: 0 16px; }
       .tribute-container ul li.highlight {
-        background: #EEEEEE; }
+        background: #eeeeee; }
       .tribute-container ul li.no-match {
         cursor: default; }
       .tribute-container ul li span {
