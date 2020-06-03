@@ -1,182 +1,163 @@
-"use strict";
-
-Object.defineProperty(exports, "__esModule", {
-  value: true
-});
-exports.default = void 0;
-
-function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
-
-function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
-
-function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); return Constructor; }
-
 // Thanks to https://github.com/mattyork/fuzzy
-var TributeSearch =
-/*#__PURE__*/
-function () {
-  function TributeSearch(tribute) {
-    _classCallCheck(this, TributeSearch);
-
-    this.tribute = tribute;
-    this.tribute.search = this;
-  }
-
-  _createClass(TributeSearch, [{
-    key: "simpleFilter",
-    value: function simpleFilter(pattern, array) {
-      var _this = this;
-
-      return array.filter(function (string) {
-        return _this.test(pattern, string);
-      });
+class TributeSearch {
+    constructor(tribute) {
+        this.tribute = tribute;
+        this.tribute.search = this;
     }
-  }, {
-    key: "test",
-    value: function test(pattern, string) {
-      return this.match(pattern, string) !== null;
+
+    simpleFilter(pattern, array) {
+        return array.filter(string => {
+            return this.test(pattern, string);
+        });
     }
-  }, {
-    key: "match",
-    value: function match(pattern, string, opts) {
-      opts = opts || {}; // eslint-disable-next-line
 
-      var patternIdx = 0,
-          // eslint-disable-next-line
-      result = [],
-          // eslint-disable-next-line
-      len = string.length,
-          // eslint-disable-next-line
-      totalScore = 0,
-          // eslint-disable-next-line
-      currScore = 0,
-          pre = opts.pre || "",
-          post = opts.post || "",
-          compareString = opts.caseSensitive && string || string.toLowerCase(),
-          // eslint-disable-next-line
-      ch,
-          // eslint-disable-next-line
-      compareChar;
-      pattern = opts.caseSensitive && pattern || pattern.toLowerCase();
-      var patternCache = this.traverse(compareString, pattern, 0, 0, []);
-
-      if (!patternCache) {
-        return null;
-      }
-
-      return {
-        rendered: this.render(string, patternCache.cache, pre, post),
-        score: patternCache.score
-      };
+    test(pattern, string) {
+        return this.match(pattern, string) !== null;
     }
-  }, {
-    key: "traverse",
-    value: function traverse(string, pattern, stringIndex, patternIndex, patternCache) {
-      // if the pattern search at end
-      if (pattern.length === patternIndex) {
-        // calculate score and copy the cache containing the indices where it's found
+
+    match(pattern, string, opts) {
+        opts = opts || {};
+        // eslint-disable-next-line
+        let patternIdx = 0,
+            // eslint-disable-next-line
+            result = [],
+            // eslint-disable-next-line
+            len = string.length,
+            // eslint-disable-next-line
+            totalScore = 0,
+            // eslint-disable-next-line
+            currScore = 0,
+            pre = opts.pre || "",
+            post = opts.post || "",
+            compareString = (opts.caseSensitive && string) || string.toLowerCase(),
+            // eslint-disable-next-line
+            ch,
+            // eslint-disable-next-line
+            compareChar;
+
+        pattern = (opts.caseSensitive && pattern) || pattern.toLowerCase();
+
+        let patternCache = this.traverse(compareString, pattern, 0, 0, []);
+        if (!patternCache) {
+            return null;
+        }
+
         return {
-          score: this.calculateScore(patternCache),
-          cache: patternCache.slice()
+            rendered: this.render(string, patternCache.cache, pre, post),
+            score: patternCache.score,
         };
-      } // if string at end or remaining pattern > remaining string
-
-
-      if (string.length === stringIndex || pattern.length - patternIndex > string.length - stringIndex) {
-        return undefined;
-      }
-
-      var c = pattern[patternIndex];
-      var index = string.indexOf(c, stringIndex);
-      var best, temp;
-
-      while (index > -1) {
-        patternCache.push(index);
-        temp = this.traverse(string, pattern, index + 1, patternIndex + 1, patternCache);
-        patternCache.pop(); // if downstream traversal failed, return best answer so far
-
-        if (!temp) {
-          return best;
-        }
-
-        if (!best || best.score < temp.score) {
-          best = temp;
-        }
-
-        index = string.indexOf(c, index + 1);
-      }
-
-      return best;
     }
-  }, {
-    key: "calculateScore",
-    value: function calculateScore(patternCache) {
-      var score = 0;
-      var temp = 1;
-      patternCache.forEach(function (index, i) {
-        if (i > 0) {
-          if (patternCache[i - 1] + 1 === index) {
-            temp += temp + 1;
-          } else {
-            temp = 1;
-          }
+
+    traverse(string, pattern, stringIndex, patternIndex, patternCache) {
+        // if the pattern search at end
+        if (pattern.length === patternIndex) {
+            // calculate score and copy the cache containing the indices where it's found
+            return {
+                score: this.calculateScore(patternCache),
+                cache: patternCache.slice(),
+            };
         }
 
-        score += temp;
-      });
-      return score;
-    }
-  }, {
-    key: "render",
-    value: function render(string, indices, pre, post) {
-      var rendered = string.substring(0, indices[0]);
-      indices.forEach(function (index, i) {
-        rendered += pre + string[index] + post + string.substring(index + 1, indices[i + 1] ? indices[i + 1] : string.length);
-      });
-      return rendered;
-    }
-  }, {
-    key: "filter",
-    value: function filter(pattern, arr, opts) {
-      var _this2 = this;
-
-      opts = opts || {};
-      return arr // eslint-disable-next-line
-      .reduce(function (prev, element, idx, arr) {
-        var str = element;
-
-        if (opts.extract) {
-          str = opts.extract(element);
-
-          if (!str) {
-            // take care of undefineds / nulls / etc.
-            str = "";
-          }
+        // if string at end or remaining pattern > remaining string
+        if (string.length === stringIndex || pattern.length - patternIndex > string.length - stringIndex) {
+            return undefined;
         }
 
-        var rendered = _this2.match(pattern, str, opts);
+        let c = pattern[patternIndex];
+        let index = string.indexOf(c, stringIndex);
+        let best, temp;
 
-        if (rendered != null) {
-          prev[prev.length] = {
-            string: rendered.rendered,
-            score: rendered.score,
-            index: idx,
-            original: element
-          };
+        while (index > -1) {
+            patternCache.push(index);
+            temp = this.traverse(string, pattern, index + 1, patternIndex + 1, patternCache);
+            patternCache.pop();
+
+            // if downstream traversal failed, return best answer so far
+            if (!temp) {
+                return best;
+            }
+
+            if (!best || best.score < temp.score) {
+                best = temp;
+            }
+
+            index = string.indexOf(c, index + 1);
         }
 
-        return prev;
-      }, []).sort(function (a, b) {
-        var compare = b.score - a.score;
-        if (compare) return compare;
-        return a.index - b.index;
-      });
+        return best;
     }
-  }]);
 
-  return TributeSearch;
-}();
+    calculateScore(patternCache) {
+        let score = 0;
+        let temp = 1;
 
-var _default = TributeSearch;
-exports.default = _default;
-module.exports = exports.default;
+        patternCache.forEach((index, i) => {
+            if (i > 0) {
+                if (patternCache[i - 1] + 1 === index) {
+                    temp += temp + 1;
+                } else {
+                    temp = 1;
+                }
+            }
+
+            score += temp;
+        });
+
+        return score;
+    }
+
+    render(string, indices, pre, post) {
+        var rendered = string.substring(0, indices[0]);
+
+        indices.forEach((index, i) => {
+            rendered +=
+                pre +
+                string[index] +
+                post +
+                string.substring(index + 1, indices[i + 1] ? indices[i + 1] : string.length);
+        });
+
+        return rendered;
+    }
+
+    filter(pattern, arr, opts) {
+        opts = opts || {};
+        return (
+            arr
+                // eslint-disable-next-line
+                .reduce((prev, element, idx, arr) => {
+                    let str = element;
+
+                    if (opts.extract) {
+                        str = opts.extract(element);
+
+                        if (!str) {
+                            // take care of undefineds / nulls / etc.
+                            str = "";
+                        }
+                    }
+
+                    let rendered = this.match(pattern, str, opts);
+
+                    if (rendered != null) {
+                        prev[prev.length] = {
+                            string: rendered.rendered,
+                            score: rendered.score,
+                            index: idx,
+                            original: element,
+                        };
+                    }
+
+                    return prev;
+                }, [])
+
+                .sort((a, b) => {
+                    let compare = b.score - a.score;
+                    if (compare) return compare;
+                    return a.index - b.index;
+                })
+        );
+    }
+}
+
+export default TributeSearch;

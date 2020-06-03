@@ -1,13 +1,12 @@
 {
-    "name": "tributejs",
+    "name": "@knowbly/tributejs",
     "version": "3.7.7",
     "description": "Native ES6 @mentions",
     "main": "dist/tribute.js",
     "types": "tributejs.d.ts",
-    "vuePlugins": {
-        "resolveFrom": "../../"
-    },
     "devDependencies": {
+        "@babel/core": "7.5.5",
+        "@babel/preset-env": "7.5.5",
         "@babel/cli": "7.5.5",
         "babel-plugin-add-module-exports": "1.0.2",
         "babelify": "10.0.0",
