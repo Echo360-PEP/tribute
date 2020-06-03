@@ -1,6 +1,6 @@
 {
     "name": "@knowbly/tributejs",
-  "version": "3.7.7",
+  "version": "3.8.0",
     "description": "Native ES6 @mentions",
     "main": "dist/tribute.js",
     "types": "tributejs.d.ts",
